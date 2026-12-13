@@ -6,6 +6,11 @@
 
 A game character reviews the player who hoarded every elixir, died to a tutorial slime, and rage-quit, in one line.
 
+The joke is the inventory: ninety-nine corked elixirs, saved for a
+final boss, spent on nobody. The slime was from the tutorial. The
+rain, the save file, and the one-star rating are what the character
+got to keep after the player closed the game.
+
 ## Run
 
 ```bash

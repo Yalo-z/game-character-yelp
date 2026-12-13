@@ -1,55 +1,39 @@
 #!/usr/bin/env python3
-"""Game character Yelp review entry: emits a single rated line.
+"""One-star review, filed by the character who lived it.
 
-The character reviews the player: the elixirs were saved for a boss
-that never came, the tutorial slime did the damage, and the rage-quit
-left the character holding the save file. Output goes to entry.txt
-under MAKEFUN_OUTPUT_DIR, falling back to /output.
+Ninety-nine elixirs stayed corked for a boss that never showed.
+A tutorial slime collected the kill instead, the player quit,
+and the character is still out in the rain with the save file.
 """
 
 import os
-from pathlib import Path
 
-REVIEW = (
+LINE = (
     "★☆☆☆☆ He hoarded 99 elixirs for a boss he never reached, "
     "died to a tutorial slime, rage-quit, and left me standing "
     "in the rain holding his save file."
 )
-MAX_CHARS = 199
+LIMIT = 199
 
 
-def validate(text):
-    """Reject anything that is not one tidy, unpadded line."""
-    problems = []
-    if not text or not text.strip():
-        problems.append("empty")
-    if len(text) > MAX_CHARS:
-        problems.append("too long")
-    if any(ch in text for ch in "\n\r\t"):
-        problems.append("not one line")
-    if "  " in text:
-        problems.append("double space")
-    if text != text.strip():
-        problems.append("padded")
-    if not text.startswith("★"):
-        problems.append("must open with star rating")
-    if problems:
-        raise ValueError("invalid entry: " + ", ".join(problems))
-    return text
+def check(line):
+    assert line == line.strip(), "padding"
+    assert "\n" not in line and "\t" not in line, "must stay one line"
+    assert "  " not in line, "double space"
+    assert len(line) <= LIMIT, "over the character limit"
+    assert line.startswith("★"), "rating opens the review"
+    assert "elixirs" in line and "slime" in line, "habit must be concrete"
+    assert "rage-quit" in line, "the exit is part of the review"
+    return line
 
 
-def destination():
-    """Where the harness expects the entry file to land."""
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    return folder / "entry.txt"
-
-
-def main():
-    line = validate(REVIEW)
-    destination().write_text(line, encoding="utf-8")
-    print(line)
+def emit(line):
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "entry.txt"), "w", encoding="utf-8") as fh:
+        fh.write(line)
 
 
 if __name__ == "__main__":
-    main()
+    emit(check(LINE))
+    print(LINE)
